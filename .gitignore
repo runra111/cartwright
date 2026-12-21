@@ -1,0 +1,6 @@
+node_modules/
+.venv/
+submission/video.mp4
+submission/frames/
+tests/out/
+*.log
