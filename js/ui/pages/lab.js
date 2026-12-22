@@ -42,12 +42,13 @@ export default async function lab(main, { arg, query, go }) {
     put($('#sheet'), graph({ given, graphs: [{ line }], lo, hi, w: innerWidth < 900 ? 430 : 560, h: innerWidth < 900 ? 360 : 400, edit, marks: stage === 'predict' && q.kind === 'speed' ? [{ t: q.t, label: '' }] : [], area: edit && given === 'v', label: `${AXIS[given].name} against time: ` + line.points().map(([t, y]) => `${fmt(y)} at ${t} s`).join(', ') }));
     if (edit) bindKnobs($('#sheet'), (i, v) => { line = new Line(line.t, line.y.map((y, k) => (k === i ? v : y))); refresh(); }, () => { if (player.t < T) player.setTime(T); });
   };
+  const place = (arr, i) => { const e = endStop(arr, R0.dt); return e && e.t <= player.t ? 'off the end' : `${fmt(round(arr[i], 1))} m`; };
   const dials = () => {
     const i = Math.min(R0.n, Math.round(player.t / R0.dt)), hide = stage === 'predict' && !busy;
     const spd = (r) => (r === null || r === undefined ? null : round(r, 1));
     const ghostRate = R0.ruleRate[i];
-    put($('#dials'), hide ? '' : html`<div><dt class="k truth">obeys the graph</dt><dd>${fmt(round(R0.truth[i], 1))} m<small>${fmt(spd(R0.rate[i]))} m/s</small></dd></div>
-      ${R0.hasGhost ? html`<div><dt class="k rule">obeys ${who} rule</dt><dd>${(() => { const e = endStop(R0.ghost, R0.dt); return e && e.t <= player.t ? html`off the end` : html`${fmt(round(R0.ghost[i], 1))} m`; })()}<small>${ghostRate !== null ? `${fmt(spd(ghostRate))} m/s` : '\u00a0'}</small></dd></div>` : ''}`);
+    put($('#dials'), hide ? '' : html`<div><dt class="k truth">obeys the graph</dt><dd>${place(R0.truth, i)}<small>${fmt(spd(R0.rate[i]))} m/s</small></dd></div>
+      ${R0.hasGhost ? html`<div><dt class="k rule">obeys ${who} rule</dt><dd>${place(R0.ghost, i)}<small>${ghostRate !== null ? `${fmt(spd(ghostRate))} m/s` : '\u00a0'}</small></dd></div>` : ''}`);
   };
   player.ontime = (t) => { $('#time').value = t; $('#clock').textContent = `${t.toFixed(1)} s`; dials(); };
   player.onstate = (on) => { $('#play').classList.toggle('on', on); $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
@@ -89,7 +90,7 @@ export default async function lab(main, { arg, query, go }) {
   const refresh = () => {
     R0 = run(rule, given, line); player.setRun(R0); drawSheet(true); dials();
     const g = gap(R0), e = endStop(R0.truth, R0.dt);
-    put($('#gap'), html`${free ? '' : g < 0.3 ? html`<b>They agree.</b> ${R.works}` : html`Widest gap between them: <b>${fmt(round(g, 1))} m</b>`}${e ? html` <span class="warn">This graph sends the real cart off the ${e.end} end at ${fmt(round(e.t, 1))} s.</span>` : ''}`);
+    put($('#gap'), html`${free ? '' : g < 0.3 ? html`<b>They agree.</b> ${R.works.replace(/^It /, 'The rule ')}` : html`Widest gap between them: <b>${fmt(round(g, 1))} m</b>`}${e ? html` <span class="warn">This graph sends the real cart off the ${e.end} end at ${fmt(round(e.t, 1))} s.</span>` : ''}`);
   };
   predict();
   return () => { removeEventListener('resize', onsize); player.dispose(); };

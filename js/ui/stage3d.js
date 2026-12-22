@@ -231,7 +231,9 @@ export class Stage3D {
     const need = (W, H) => Math.max(H / (2 * tan) * (h / ih), W / (2 * tan) / (w / h) * (w / iw));
     const narrow = iw / ih < 0.9;
     const dSide = need(narrow ? 13.5 : 18.6, narrow ? 12.5 : 10.4), dTop = need(15, 13.6);
-    const d = L(dSide, dTop), pitch = L(0.56, Math.PI / 2 - 0.0005), yaw = L(narrow ? -0.62 : -0.78, 0);
+    const d = L(dSide, dTop), pitch = L(0.56, Math.PI / 2 - 0.0005), turn = Math.min(1, this.view / 0.74);
+    // The camera is square to the paper from 0.74 on, so a flat line looks flat even while the view is tilted.
+    const yaw = (narrow ? -0.62 : -0.78) * (1 - turn * turn * (3 - 2 * turn));
     const tx = L(narrow ? -2.4 : -3.6, -4.3), tz = L(0.2, 0.1), ty = L(0.4, 0);
     cam.position.set(tx + d * Math.cos(pitch) * Math.sin(yaw), ty + d * Math.sin(pitch), tz + d * Math.cos(pitch) * Math.cos(yaw));
     cam.up.set(0, 1, 0); cam.lookAt(tx, ty, tz);
