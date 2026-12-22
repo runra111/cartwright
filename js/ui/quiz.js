@@ -6,7 +6,7 @@ const KEYS = 'ABCDE';
 export function questionView(item, { count, aside = '', foot = '' }) {
   const graphs = item.options[0].type === 'graph';
   const [lo, hi] = item.graphs.length ? yRange(item) : [0, 1];
-  const sheet = item.graphs.length ? html`<div class="sheet">${graph({ given: item.given, graphs: item.graphs, marks: item.marks, lo, hi, label: describeGraph(item) })}</div>` : '';
+  const sheet = item.graphs.length ? html`<div class="sheet">${graph({ ...(innerWidth < 900 ? { w: 440, h: 370 } : aside ? { w: 500, h: 430 } : {}), given: item.given, graphs: item.graphs, marks: item.marks, lo, hi, label: describeGraph(item) })}</div>` : '';
   return html`
   <section class="quiz ${graphs ? `has-minis m${item.options.length}` : ''} ${item.graphs.length ? '' : 'no-sheet'}">
     ${sheet}

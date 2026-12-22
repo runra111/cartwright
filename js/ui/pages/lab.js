@@ -39,7 +39,7 @@ export default async function lab(main, { arg, query, go }) {
   $('#rule').onchange = (e) => go(`#/lab/${e.target.value}`);
 
   const drawSheet = (edit) => {
-    put($('#sheet'), graph({ given, graphs: [{ line }], lo, hi, w: 560, h: 400, edit, marks: stage === 'predict' && q.kind === 'speed' ? [{ t: q.t, label: '' }] : [], area: edit && given === 'v', label: `${AXIS[given].name} against time: ` + line.points().map(([t, y]) => `${fmt(y)} at ${t} s`).join(', ') }));
+    put($('#sheet'), graph({ given, graphs: [{ line }], lo, hi, w: innerWidth < 900 ? 430 : 560, h: innerWidth < 900 ? 360 : 400, edit, marks: stage === 'predict' && q.kind === 'speed' ? [{ t: q.t, label: '' }] : [], area: edit && given === 'v', label: `${AXIS[given].name} against time: ` + line.points().map(([t, y]) => `${fmt(y)} at ${t} s`).join(', ') }));
     if (edit) bindKnobs($('#sheet'), (i, v) => { line = new Line(line.t, line.y.map((y, k) => (k === i ? v : y))); refresh(); }, () => { if (player.t < T) player.setTime(T); });
   };
   const dials = () => {

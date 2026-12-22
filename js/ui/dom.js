@@ -10,4 +10,4 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const say = (text) => { const el = document.getElementById('live'); el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); };
 // Never claims certainty: 99.6% is shown as "over 99%".
-export const pct = (p) => (p > 0.995 && p < 1 ? 'over 99%' : `${Math.round(p * 100)}%`);
+export const pct = (p) => (p >= 0.995 && p < 1 ? 'over 99%' : `${Math.round(p * 100)}%`);

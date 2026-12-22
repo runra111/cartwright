@@ -3,8 +3,9 @@ import { html, raw, pct } from './dom.js';
 import { marginal } from '../core/belief.js';
 import { HYPOTHESES } from '../core/rules.js';
 
-export function river(steps, bestId, w = 1080, h = 340) {
-  const n = steps.length - 1, m = { l: 4, r: 300, t: 8, b: 34 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
+export function river(steps, bestId) {
+  const small = innerWidth < 900, w = small ? 420 : 1080, h = small ? 300 : 340;
+  const n = steps.length - 1, m = { l: 4, r: small ? 8 : 300, t: 8, b: 34 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
   const P = steps.map(marginal), last = P[n];
   const order = HYPOTHESES.map((_, i) => i).sort((a, b) => last[b] - last[a]);
   const X = (s) => m.l + (n ? s / n : 1) * iw;
@@ -18,6 +19,6 @@ export function river(steps, bestId, w = 1080, h = 340) {
     if (last[i] > 0.055) labels.push([m.t + (lo[n] + off[n]) / 2 * ih, `${HYPOTHESES[i].short}, ${pct(last[i])}`]);
   });
   for (let s = 0; s <= n; s++) g += `<path d="M${X(s)} ${m.t}v${ih}" stroke="#f9fbf6" stroke-width="1" opacity=".55"/><text class="tick s" x="${X(s)}" y="${h - 10}" text-anchor="${s === 0 ? 'start' : 'middle'}">${s === 0 ? 'Start' : s}</text>`;
-  labels.forEach(([y, t]) => { g += `<text class="rl" x="${X(n) + 14}" y="${y + 6}">${t}</text>`; });
-  return html`<svg class="graph river" viewBox="0 0 ${w} ${h}" role="img" aria-label="Probability of each rule after every question. At the end: ${labels.map((l) => l[1]).join('; ')}">${raw(g)}</svg>`;
+  if (!small) labels.forEach(([y, t]) => { g += `<text class="rl" x="${X(n) + 14}" y="${y + 6}">${t}</text>`; });
+  return html`<svg class="graph river" viewBox="0 0 ${w} ${h}" role="img" aria-label="Probability of each rule after every question. At the end: ${labels.map((l) => l[1]).join('; ')}">${raw(g)}</svg>${small ? html`<ul class="rlist">${labels.map((l) => html`<li>${l[1]}</li>`)}</ul>` : ''}`;
 }
