@@ -4,6 +4,8 @@ A wrong answer is often the right answer to a different rule. Cartwright finds t
 
 ![Two carts on a track. The yellow one obeys the graph, the magenta one obeys the student's answer.](submission/shots/1-start.png)
 
+**Live app:** https://runra111.github.io/cartwright/
+
 ## The problem
 
 Ask a class what a cart is doing where its position graph is high and flat. Many students say "racing along". The answer is wrong, and it follows a rule: higher means faster. A score of 4 out of 10 does not show that rule. Two students with the same score can need opposite help.

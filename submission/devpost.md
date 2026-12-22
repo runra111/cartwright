@@ -10,7 +10,7 @@
 
 **Built with:** javascript, three.js, svg, html5, css3, service-workers, node.js, playwright, bayesian-inference, claude-code
 
-**Links:** repository, live app, video (the lead adds the addresses)
+**Links:** repository https://github.com/runra111/cartwright, live app https://runra111.github.io/cartwright/
 
 ---
 
@@ -20,7 +20,7 @@ Take a cart whose position graph rises, stays flat at the top, then falls. Ask w
 
 That answer is wrong, but it is not careless. It follows a rule: higher means faster. Physics education research has described such rules for decades. In one study, on one question, 73% of students picked the answer you get by ignoring what the axis says (Maries and Singh, 2013).
 
-A score hides this. Two students with 4 out of 10 may be using two different rules and need opposite help. "Incorrect, try again" tells neither of them anything. I wanted a tool that treats a wrong answer as evidence of how somebody thinks.
+A score hides this. Two students with 4 out of 10 may be using two different rules and need opposite help. "Incorrect, try again" tells neither of them anything. Cartwright treats a wrong answer as evidence of how somebody thinks.
 
 ## What it does
 
