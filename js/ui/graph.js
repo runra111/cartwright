@@ -62,6 +62,13 @@ export function mini(o, w = 300, h = 190) {
   return html`<svg class="graph mini" viewBox="0 0 ${w} ${h}" aria-hidden="true">${raw(g)}</svg>`;
 }
 
+// An answer option as it appears in a table: words, or a small copy of the graph.
+export function optionCell(o, i) {
+  if (o.type !== 'graph') return o.text;
+  const Y = (y) => 56 - (y - o.lo) / (o.hi - o.lo) * 52, X = (t) => 4 + t / 6 * 88;
+  return html`<span class="oc"><b>${'ABCDE'[i]}</b><svg class="graph th" viewBox="0 0 96 60" role="img" aria-label="Graph ${'ABCDE'[i]}">${raw(`<path class="ax" d="M4 3V57M4 ${Y(0)}H92"/>` + `<path class="line" d="${o.paths.map((p) => path(p, X, Y)).join('')}"/>`)}</svg></span>`;
+}
+
 // Thumbnail for the answer table.
 export function thumb(item) {
   if (!item.graphs.length) return html`<svg class="graph th" viewBox="0 0 96 60" aria-hidden="true">${raw(item.options.map((o, i) => { const x = 4 + (i % 2) * 47, y = 3 + (i >> 1) * 28; return `<path class="ax" d="M${x} ${y}v24h40"/><path class="line" d="${o.paths[0].map(([t, v], k) => `${k ? 'L' : 'M'}${(x + t / 6 * 40).toFixed(1)} ${(y + 24 - (v - o.lo) / (o.hi - o.lo) * 24).toFixed(1)}`).join('')}"/>`; }).join(''))}</svg>`;

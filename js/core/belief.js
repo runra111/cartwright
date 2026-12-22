@@ -44,22 +44,37 @@ export const marginal = (joint) => joint.map(sum);
 const xlogx = (p) => (p > 0 ? p * Math.log2(p) : 0);
 export const entropy = (p) => -p.reduce((a, b) => a + xlogx(b), 0);
 
+// Per rule and scope: weight that follows the rule, and weight that slips. Computed once per belief state.
+const cache = new WeakMap();
+function summary(joint) {
+  let c = cache.get(joint);
+  if (!c) {
+    c = joint.map((row) => {
+      const out = SCOPES.map(() => [0, 0]); let total = 0;
+      row.forEach((w, j) => { const s = SCOPES.indexOf(CELLS[j].scope); out[s][0] += w * (1 - CELLS[j].slip); out[s][1] += w * CELLS[j].slip; total += w; });
+      return { out, total };
+    });
+    cache.set(joint, c);
+  }
+  return c;
+}
 // Chance of each option if the student holds rule i, given what has been seen so far.
 export function answerDist(joint, item, i) {
-  const k = item.options.length, ph = sum(joint[i]), row = new Array(k).fill(0);
-  for (let j = 0; j < CELLS.length; j++) {
-    const w = joint[i][j];
-    if (w === 0) continue;
-    for (let o = 0; o < k; o++) row[o] += w * likelihood(item, H[i], CELLS[j], o);
+  const k = item.options.length, row = new Array(k).fill(0), { out, total } = summary(joint)[i];
+  for (let s = 0; s < SCOPES.length; s++) {
+    const keep = out[s][0], slip = out[s][1];
+    if (keep + slip === 0) continue;
+    const p = intended(item, H[i], SCOPES[s]);
+    if (p === null) { for (let o = 0; o < k; o++) row[o] += (keep + slip) / k; } else for (let o = 0; o < k; o++) row[o] += o === p ? keep : slip / (k - 1);
   }
-  return row.map((v) => v / ph);
+  return row.map((v) => v / total);
 }
 // Expected information (bits) about the rule from asking `item`: H(answer) - H(answer | rule).
 export function expectedInfo(joint, item) {
   const total = new Array(item.options.length).fill(0);
   let conditional = 0;
   for (let i = 0; i < H.length; i++) {
-    const ph = sum(joint[i]);
+    const ph = summary(joint)[i].total;
     if (ph < 1e-9) continue;
     const row = answerDist(joint, item, i);
     row.forEach((v, o) => { total[o] += v * ph; });

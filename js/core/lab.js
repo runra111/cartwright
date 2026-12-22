@@ -41,7 +41,13 @@ export function run(rule, given, line, n = T * FPS) {
     if (v !== null) { if (i) g += v * dt; p = g; ruleRate.push(v); } else ruleRate.push(null);
     ghost.push(p); lift.push(up);
   }
-  return { n, dt, truth, ghost, lift, rate, ruleRate, hasGhost: rule !== 'correct' && rule !== 'guess' };
+  return { n, dt, truth, ghost, lift, rate, ruleRate, truthAt: held(truth), ghostAt: held(ghost), hasGhost: rule !== 'correct' && rule !== 'guess' };
+}
+
+// Where the cart can really be: once it runs off an end of the track it stays there.
+function held(arr) {
+  let out = null;
+  return arr.map((p) => { if (out === null && (p > TRACK + 1e-6 || p < -1e-6)) out = p > 0 ? TRACK + 0.45 : -0.45; return out ?? p; });
 }
 
 // Moment at which a cart first runs into an end of the track, or null.
@@ -54,7 +60,7 @@ export const onTrack = (p) => clamp(p, 0, TRACK);
 // How far apart the two carts get while both are on the track.
 export function gap(r) {
   let m = 0;
-  for (let i = 0; i <= r.n; i++) m = Math.max(m, Math.abs(onTrack(r.truth[i]) - onTrack(r.ghost[i])), r.lift[i]);
+  for (let i = 0; i <= r.n; i++) m = Math.max(m, Math.abs(onTrack(r.truthAt[i]) - onTrack(r.ghostAt[i])), r.lift[i]);
   return m;
 }
 
@@ -67,7 +73,7 @@ export function findBreak(rule, base) {
     if (endStop(r.truth, r.dt)) return -1;
     const end = Math.abs(onTrack(r.truth[r.n]) - onTrack(r.ghost[r.n]));
     let s = rule === 'picture' ? Math.max(...line.y) - Math.abs(line.at(T) - line.at(0)) : 0.6 * end + 0.4 * gap(r);
-    if (rule !== 'picture' && endStop(r.ghost, r.dt)) s -= 2; // keep the rule's cart in view when possible
+    if (rule !== 'picture' && endStop(r.ghost, r.dt)) s -= 6; // keep the rule's cart in view when possible
     if (given === 'x' && rule !== 'picture' && Math.abs(line.slope(3)) < 0.01) s += 1; // a parked cart is the clearest case
     return s;
   };
@@ -89,11 +95,17 @@ export function findBreak(rule, base) {
 export function experimentFor(rule, log = []) {
   const given = START[rule];
   const usable = (e) => e.item.graphs.length === 1 && e.item.given === given && e.item.graphs[0].line.t.length <= 5 && e.item.graphs[0].line.y.every((y) => Number.isInteger(y) && y >= RANGE[given][0] && y <= RANGE[given][1]);
-  let from = -1;
-  log.forEach((e, i) => { if (usable(e) && e.answer === e.item.pred[rule] && e.answer !== e.item.correct) from = i; });
-  const g = from >= 0 ? log[from].item.graphs[0].line : defaultGraph(rule);
-  const base = new Line(g.t.slice(), g.y.slice());
-  return { rule, from, base, ...findBreak(rule, base) };
+  const plain = (e) => rule === 'sign' || e.item.graphs[0].line.y.every((y) => y >= 0); // simpler to follow without negative values
+  const build = (from) => {
+    const g = from >= 0 ? log[from].item.graphs[0].line : defaultGraph(rule);
+    const base = new Line(g.t.slice(), g.y.slice());
+    return { rule, from, base, ...findBreak(rule, base) };
+  };
+  const mine = log.map((e, i) => i).filter((i) => usable(log[i]) && log[i].answer === log[i].item.pred[rule] && log[i].answer !== log[i].item.correct);
+  mine.sort((a, b) => plain(log[b]) - plain(log[a]) || b - a);
+  const tried = mine.map(build);
+  const tidy = (e) => { const r = run(rule, given, e.line); return !endStop(r.ghost, r.dt); };
+  return tried.find(tidy) || (given === 'x' && tried[0]) || build(-1);
 }
 
 // What to ask before the run, with the answers the graph and the rule give.

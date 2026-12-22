@@ -16,6 +16,8 @@ export function allowed(pool, log) {
   const used = new Set(log.map((e) => e.item.uid)), count = {};
   for (const e of log) count[e.item.tpl] = (count[e.item.tpl] || 0) + 1;
   const last = log.length ? log[log.length - 1].item.tpl : -1;
+  // Start gently: the first question is never one with five graphs to compare.
+  if (!log.length) return pool.filter((it) => it.options[0].type === 'text');
   return pool.filter((it) => !used.has(it.uid) && it.tpl !== last && (count[it.tpl] || 0) < LIMITS.perTemplate);
 }
 
@@ -52,7 +54,8 @@ export function verdict(log) {
 }
 
 // Fresh questions on which the rule and the correct reading give different answers, one per template.
-export function buildRetest(ruleId, log, seed, n = LIMITS.retest) {
+export const tells = (item, ruleId, scope = 'all') => { const p = intended(item, ruleId, scope); return p !== null && p !== item.correct; };
+export function buildRetest(ruleId, log, seed, scope = 'all', n = LIMITS.retest) {
   const r = rng(seed ^ 0x5bd1e995), used = new Set(log.map((e) => e.item.uid)), out = [];
   const order = r.shuffle(TEMPLATES.map((_, i) => i));
   for (let pass = 0; pass < 3 && out.length < n; pass++) {
@@ -61,9 +64,8 @@ export function buildRetest(ruleId, log, seed, n = LIMITS.retest) {
       if (pass === 0 && out.some((i) => i.tpl === t)) continue;
       for (let k = 0; k < 12; k++) {
         const it = makeItem(t, r.int(0, 65535));
-        const p = it.pred[ruleId];
-        const tells = ruleId === 'correct' || ruleId === 'guess' ? true : p !== null && p !== it.correct;
-        if (tells && !used.has(it.uid)) { out.push(it); used.add(it.uid); break; }
+        const useful = ruleId === 'correct' || ruleId === 'guess' || tells(it, ruleId, scope);
+        if (useful && !used.has(it.uid)) { out.push(it); used.add(it.uid); break; }
       }
     }
   }

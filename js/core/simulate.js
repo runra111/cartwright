@@ -53,8 +53,8 @@ export function trace(answer, policy, pool, n) {
 }
 
 // Runs the diagnosis as the app runs it, including the stopping rule.
-export function runLive(answer, pool) {
-  let joint = prior();
+export function runLive(answer, pool, start = prior()) {
+  let joint = start;
   const log = [];
   while (!finished(joint, log.length)) {
     const { item } = chooseNext(joint, pool, log);

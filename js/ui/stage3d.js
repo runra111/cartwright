@@ -134,7 +134,7 @@ export class Stage3D {
     const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, RAIL_Y + 0.2, 16), am); pen.position.set(-TRACK_X, -(RAIL_Y) / 2 + 0.36, 0); pen.castShadow = !ghost;
     const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.012, 0.16, 16), am); tip.position.set(-TRACK_X, -RAIL_Y + 0.12, 0);
     g.add(arm, pen, tip); g.position.set(TRACK_X, RAIL_Y, 0);
-    g.userData = { arm, pen, tip };
+    g.userData = { arm, pen, tip, paint };
     return g;
   }
 
@@ -162,12 +162,13 @@ export class Stage3D {
 
   // Flat ribbon with even width along a list of points in (x, z).
   #ribbon(pts, width, y, mat, dash = 0) {
+    let run = 0;
     const n = pts.length, pos = new Float32Array(n * 6), ix = [];
     for (let i = 0; i < n; i++) {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
       let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       pos.set([pts[i][0] - dz * width / 2, y, pts[i][1] + dx * width / 2, pts[i][0] + dz * width / 2, y, pts[i][1] - dx * width / 2], i * 6);
-      if (i < n - 1) { const k = i * 2; if (!dash || Math.floor(i / dash) % 2 === 0) ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); else ix.push(k, k, k, k, k, k); }
+      if (i < n - 1) { const k = i * 2; run += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (!dash || run % dash < dash * 0.6) ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); else ix.push(k, k, k, k, k, k); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(ix);
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; return m;
@@ -176,14 +177,13 @@ export class Stage3D {
   setRun(run) {
     this.run = run;
     for (const g of [this.trails, this.road]) { g.traverse((o) => o.geometry?.dispose()); g.clear(); }
-    const lim = (p) => Math.min(10.45, Math.max(-0.45, p));
-    this.pos = { truth: run.truth.map(lim), ghost: run.ghost.map(lim) };
+    this.pos = { truth: run.truthAt, ghost: run.ghostAt };
     const flat = (arr) => arr.map((p, i) => [i * run.dt * K, zOf(p)]);
     const ink = (c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, clippingPlanes: this.clip });
     this.ink = [this.#ribbon(flat(this.pos.truth), 0.11, 0.062, ink(C.ink))];
     this.dots = [];
     const dot = (arr, c, y, r) => { for (let s = 0; s <= T * 2; s++) { const i = Math.round(s / 2 / run.dt), m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), ink(c)); m.rotation.x = -Math.PI / 2; m.position.set(i * run.dt * K, y, zOf(arr[i])); m.userData.i = i; this.dots.push(m); } };
-    if (run.hasGhost) { this.ink.push(this.#ribbon(flat(this.pos.ghost), 0.1, 0.057, ink(C.rule), 9)); }
+    if (run.hasGhost) { this.ink.push(this.#ribbon(flat(this.pos.ghost), 0.1, 0.057, ink(C.rule), 0.55)); }
     dot(this.pos.truth, C.ink, 0.066, 0.12);
     this.trails.add(...this.ink, ...this.dots);
     this.ghost.visible = run.hasGhost;
@@ -203,6 +203,7 @@ export class Stage3D {
     const p = mix(this.pos.truth), q = mix(this.pos.ghost), up = mix(r.lift) * LIFT;
     this.cart.position.z = zOf(p); this.ghost.position.z = zOf(q); this.ghost.position.y = RAIL_Y + up;
     this.ghost.rotation.x = up || r.lift[j] ? Math.atan2((r.lift[j] - r.lift[i]) * LIFT, Math.max(1e-6, this.pos.ghost[j] - this.pos.ghost[i])) : 0;
+    this.ghost.userData.paint.opacity = 0.42 * Math.min(1, Math.abs(p - q) / 0.9 + up); // only an outline while the carts agree
     const { pen, tip } = this.ghost.userData; pen.visible = tip.visible = !r.lift.some((l) => l > 0);
     this.ghost.userData.arm.visible = pen.visible;
     this.feed.position.x = -t * K;
@@ -222,13 +223,14 @@ export class Stage3D {
     this.renderer.setSize(w, h, false); this.w = w; this.h = h; this.dirty = true;
   }
   #place() {
-    const { left = 0, bottom = 0, top = 0, right = 0 } = this.pad, w = this.w, h = this.h;
+    const { left = 0, bottom = 0, right = 0 } = this.pad, w = this.w, h = this.h;
+    const top = (this.pad.top ?? 0) + ((this.pad.topAbove ?? this.pad.top ?? 0) - (this.pad.top ?? 0)) * this.view;
     const iw = w - left - right, ih = h - top - bottom, cam = this.camera;
     const e = this.view < 0.5 ? 4 * this.view ** 3 : 1 - (-2 * this.view + 2) ** 3 / 2;
     const L = (a, b) => a + (b - a) * e, tan = Math.tan(cam.fov * Math.PI / 360);
     const need = (W, H) => Math.max(H / (2 * tan) * (h / ih), W / (2 * tan) / (w / h) * (w / iw));
-    const narrow = iw / ih < 1.1;
-    const dSide = need(narrow ? 13.5 : 17.5, narrow ? 12.5 : 10.4), dTop = need(15, 13.6);
+    const narrow = iw / ih < 0.9;
+    const dSide = need(narrow ? 13.5 : 18.6, narrow ? 12.5 : 10.4), dTop = need(15, 13.6);
     const d = L(dSide, dTop), pitch = L(0.56, Math.PI / 2 - 0.0005), yaw = L(narrow ? -0.62 : -0.78, 0);
     const tx = L(narrow ? -2.4 : -3.6, -4.3), tz = L(0.2, 0.1), ty = L(0.4, 0);
     cam.position.set(tx + d * Math.cos(pitch) * Math.sin(yaw), ty + d * Math.sin(pitch), tz + d * Math.cos(pitch) * Math.cos(yaw));
