@@ -111,7 +111,9 @@ export function experimentFor(rule, log = []) {
 // What to ask before the run, with the answers the graph and the rule give.
 export function question(rule, given, line) {
   if (given === 'x' && rule !== 'picture') {
-    const t = line.t.includes(3) ? 2.5 : 3, r = run(rule, given, line);
+    // Ask at the moment, away from the corners, where the rule and the graph differ most.
+    const r = run(rule, given, line), diff = (s) => { const k = Math.round(s / r.dt); return Math.min(12, Math.abs(r.rate[k] - r.ruleRate[k])); };
+    const t = [3, 2.5, 3.5, 2, 4, 1.5, 4.5, 1, 5, 5.5].filter((s) => !line.t.includes(s)).reduce((a, b) => (diff(b) > diff(a) + 0.25 ? b : a));
     const i = Math.round(t / r.dt);
     return { kind: 'speed', t, text: `How fast will the cart be moving at t = ${fmt(t)} s?`, unit: 'm/s', min: -4, max: 10, truth: r.rate[i], rule: r.ruleRate[i] ?? r.rate[i] };
   }

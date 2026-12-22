@@ -94,8 +94,11 @@ test('session: chooses the most informative allowed question', () => {
   assert.equal(finished(prior(), LIMITS.max), true); assert.equal(finished(prior(), 0), false);
 });
 test('session: a rule used on position graphs only is reported with its scope', () => {
-  let ok = 0; for (let s = 0; s < 20; s++) { const o = runLive(student({ rule: 'picture', slip: 0, kind: 'partial-x' }, rng(s)), buildPool(s)); const v = verdict(o.log); if (v.best.id === 'picture' && v.scope === 'x') ok++; }
-  assert.ok(ok >= 15, `${ok} of 20`);
+  for (const [kind, scope, never] of [['partial-x', 'x', 'v'], ['partial-v', 'v', 'x']]) {
+    let ok = 0;
+    for (let s = 0; s < 20; s++) { const v = verdict(runLive(student({ rule: 'height', slip: 0, kind }, rng(s)), buildPool(s)).log); if (v.best.id === 'height' && v.scope === scope) ok++; assert.notEqual(v.scope, never); }
+    assert.ok(ok >= 15, `${kind}: ${ok} of 20`);
+  }
 });
 test('session: retest questions are new and separate the rule from the correct reading', () => {
   for (const r of RULES) { const { log } = runLive(student({ rule: r.id, slip: 0 }, rng(1)), buildPool(1)); const rt = buildRetest(r.id, log, 1); assert.equal(rt.length, LIMITS.retest); if (r.id !== 'correct') rt.forEach((i) => assert.ok(tells(i, r.id))); rt.forEach((i) => assert.ok(!log.some((e) => e.item.uid === i.uid))); }
