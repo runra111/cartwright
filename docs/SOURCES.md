@@ -17,7 +17,7 @@ Used for the list of rules and to decide what matters. No question, figure or wo
 | J. S. Brown, R. R. Burton (1978). Diagnostic models for procedural bugs in basic mathematical skills. *Cognitive Science* 2(2), 155-192. [doi 10.1207/s15516709cog0202_4](https://doi.org/10.1207/s15516709cog0202_4) | The idea of a wrong answer as a correct run of a faulty procedure |
 | G. Zavala et al. (2017). *Physical Review Physics Education Research* 13, 020111 (CC BY) | The later version of the TUG-K |
 
-The Maries and Singh paper was read in full. Several of the others were read only as abstracts or through later papers that describe them, including a review by Murphy (University of Illinois, MSTE). Check the originals before quoting them.
+The figures from Maries and Singh were taken directly from the tables of the arXiv version. Several of the others were read only as abstracts or through later papers that describe them, including a review by Murphy (University of Illinois, MSTE). Check the originals before quoting them.
 
 "Value divided by time" and "Final speed times time" are named here in the project's own words. The literature reports the wrong answers; the wording as a rule is ours.
 
@@ -30,7 +30,7 @@ There is no outside data in the app. `data/eval.json` comes from `eval/simulate.
 | Item | Licence | Where |
 |---|---|---|
 | [three.js](https://github.com/mrdoob/three.js) 0.188.0, bundled with esbuild (`tools/vendor-three.sh`) | MIT, `vendor/three/LICENSE` | 3D recorder |
-| [Anek Latin](https://github.com/EkType/Anek), variable font, Latin subset | SIL Open Font License 1.1, `fonts/OFL-AnekLatin.txt` | All text |
-| [STIX Two Text Italic](https://github.com/stipub/stixfonts), Latin subset | SIL Open Font License 1.1, `fonts/OFL-STIXTwo.txt` | Symbols x, v, a, t |
+| [Anek Latin](https://github.com/EkType/Anek), variable font, Latin subset, from the npm package `@fontsource-variable/anek-latin` | SIL Open Font License 1.1, `fonts/OFL-AnekLatin.txt` | All text |
+| [STIX Two Text Italic](https://github.com/stipub/stixfonts), Latin subset, from the npm package `@fontsource/stix-two-text` | SIL Open Font License 1.1, `fonts/OFL-STIXTwo.txt` | Symbols x, v, a, t |
 
 The icon, the 3D models and all graphs are drawn by code in this repository. The video has no sound. Playwright and imageio-ffmpeg are used only for testing and recording and are not in the repository.

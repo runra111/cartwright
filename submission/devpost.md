@@ -26,7 +26,7 @@ A score hides this. Two students with 4 out of 10 may be using two different rul
 
 Cartwright is a web app for students starting motion graphs (about 13 to 18) and their teachers.
 
-**It finds the rule.** A student answers a few short questions. Every wrong option is the answer that some documented rule predicts, so every answer says something. The app keeps a probability for each of ten explanations and always asks the question that should settle the most. It usually needs five to eight.
+**It finds the rule.** A student answers a few short questions. Every wrong option is the answer that some documented rule predicts, so every answer says something. The app keeps a probability for each of ten explanations and always asks the question that should settle the most. In simulation it needs 6.6 questions on average.
 
 **It shows where the rule breaks.** The app takes a graph the student already answered and changes it slightly, until the rule fails. The student makes a prediction. Then two carts run on one track: the yellow one obeys the graph, the magenta one obeys the student's own rule. A pen on the yellow cart draws on moving paper, so the student watches the position graph being made. Then they drag the points and look for graphs on which the rule works. That part matters: a rule survives because it is sometimes right.
 
@@ -36,7 +36,7 @@ Cartwright is a web app for students starting motion graphs (about 13 to 18) and
 
 ## How we built it
 
-I chose the direction and the rules of the project. The code and texts were written with Claude Code (Anthropic) under my direction.
+The code, the texts and the evaluation were written with Claude Code (Anthropic) under my direction.
 
 - **Rules as programs.** Sixteen question templates build graphs from a seed. For every question, each of the eight wrong rules computes its own answer. Those answers become the options.
 - **Bayesian belief.** After every answer the app updates the probability of each rule, how often the student slips, and whether the rule is used on all graphs or only one kind.
