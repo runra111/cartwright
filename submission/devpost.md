@@ -10,7 +10,7 @@
 
 **Built with:** javascript, three.js, svg, html5, css3, service-workers, node.js, playwright, bayesian-inference, claude-code
 
-**Links:** repository https://github.com/runra111/cartwright, live app https://runra111.github.io/cartwright/
+**Links:** repository https://github.com/runra111/cartwright, live app https://runra111.github.io/cartwright/, video https://youtu.be/rh_CaR376mc
 
 ---
 

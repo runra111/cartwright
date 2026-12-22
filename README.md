@@ -4,7 +4,7 @@ A wrong answer is often the right answer to a different rule. Cartwright finds t
 
 ![Two carts on a track. The yellow one obeys the graph, the magenta one obeys the student's answer.](submission/shots/1-start.png)
 
-**Live app:** https://runra111.github.io/cartwright/
+**Live app:** https://runra111.github.io/cartwright/ · **Video:** https://youtu.be/rh_CaR376mc
 
 ## The problem
 
