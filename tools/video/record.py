@@ -57,12 +57,15 @@ with sync_playwright() as p:
         return (box['x'] + box['width'] * fx) * ZOOM, (box['y'] + box['height'] * fy) * ZOOM
 
     def click(sel, fx=0.5, fy=0.5):
+        if at(sel, 0.5, 1)[1] > 950:
+            scroll(sel, 640)
+            wait(0.2)
         move(*at(sel, fx, fy))
         page.mouse.down(); wait(0.06); page.mouse.up()
 
     def scroll(sel, dy=30):
-        f.evaluate("""([s, dy]) => new Promise(done => { const a = scrollY, b = document.querySelector(s).getBoundingClientRect().top + scrollY - dy; let t0;
-          const go = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 900), e = k * k * (3 - 2 * k); scrollTo(0, a + (b - a) * e); k < 1 ? requestAnimationFrame(go) : done() }; requestAnimationFrame(go) })""", [sel, dy])
+        app.locator(sel).first.evaluate("""(el, dy) => new Promise(done => { const a = scrollY, b = el.getBoundingClientRect().top + scrollY - dy; let t0;
+          const go = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 900), e = k * k * (3 - 2 * k); scrollTo(0, a + (b - a) * e); k < 1 ? requestAnimationFrame(go) : done() }; requestAnimationFrame(go) })""", dy)
 
     f.evaluate("""async () => { const {session} = await import('./js/ui/store.js'); session.reset(); session.seed = 11; session.save(); localStorage.removeItem('cartwright.class.1'); sessionStorage.setItem('working', '0') }""")
     cdp.on('Page.screencastFrame', on_frame)
@@ -131,7 +134,7 @@ with sync_playwright() as p:
     gap = f.inner_text('#gap')
     print('      ', gap)
     cap('They agree only when the speed never changes. That is why the rule felt reliable.')
-    wait(3.8)
+    wait(3.4)
     click('text=Check with new questions')
     cap('Four new questions, on which the old rule and the graph give different answers.')
     for i in range(4):
@@ -141,6 +144,7 @@ with sync_playwright() as p:
         wait(1.1)
         click(f'[data-o="{o}"]', 0.4)
     f.wait_for_selector('#code')
+    move(1500, 860, 0.4)
     cap('Before and after. In this demo I chose the answers; no real student has used it yet.')
     wait(3.8)
     scroll('.give', 500)

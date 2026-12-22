@@ -14,7 +14,7 @@ export function questionView(item, { count, aside = '', foot = '' }) {
       <p class="count">${count}</p>
       <h1 class="prompt" id="prompt" tabindex="-1">${item.prompt}</h1>
       <div class="${graphs ? 'minis' : 'opts'}" role="group" aria-labelledby="prompt">
-        ${item.options.map((o, i) => html`<button class="${graphs ? 'opt mini-opt' : 'opt'}" data-o="${i}" aria-label="${graphs ? `Answer ${KEYS[i]}: ${describeOption(o)}` : ''}"><span class="key">${KEYS[i]}</span>${graphs ? mini(o) : html`<span>${o.text}</span>`}</button>`)}
+        ${item.options.map((o, i) => html`<button class="${graphs ? 'opt mini-opt' : 'opt'}" data-o="${i}" aria-label="${graphs ? `Answer ${KEYS[i]}: ${describeOption(o)}` : ''}"><span class="key">${KEYS[i]}</span>${graphs ? (aside && innerWidth >= 1240 && !o.ticks ? mini(o, 210, 150) : mini(o)) : html`<span>${o.text}</span>`}</button>`)}
       </div>
       ${foot}
     </div>

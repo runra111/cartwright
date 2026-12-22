@@ -19,7 +19,7 @@ export default async function done(main, { go }) {
   put(main, html`
   <section class="wrap report"><h1>${title}</h1>
     <table class="ba"><tbody>${plain ? '' : row('Before', a)}${row(plain ? 'New' : 'After', b)}</tbody></table>
-    <p class="lead">${plain ? 'These questions were new to you.' : 'Only questions where the rule and the graph give different answers are counted.'} ${b.n} questions are a check, not a proof. Try again in a week, when you have forgotten this page.</p>
+    <p class="lead">${plain ? 'These questions were new to you.' : 'Only questions where the rule and the graph give different answers are counted.'} ${['Zero', 'One', 'Two', 'Three', 'Four'][b.n] ?? b.n} questions are a check, not a proof. Try again in a week, when you have forgotten this page.</p>
     <div class="acts">${b.right <= b.n / 2 && !plain ? html`<a class="btn" href="#/lab/${rule.id}?mine=1">Back to the experiment</a>` : html`<a class="btn" href="#/lab">Explore the lab</a>`}<button class="lnk" id="fresh">Start a new round</button></div>
   </section>
   <section class="wrap"><h2>The new questions</h2><div class="tablewrap"><table class="answers"><thead><tr><th scope="col">Graph</th><th scope="col">Question</th><th scope="col">You said</th><th scope="col">The graph says</th></tr></thead><tbody>
