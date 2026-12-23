@@ -10,7 +10,7 @@
 
 **Built with:** javascript, three.js, svg, html5, css3, service-workers, node.js, playwright, bayesian-inference, claude-code
 
-**Links:** repository https://github.com/runra111/cartwright, live app https://runra111.github.io/cartwright/, video https://youtu.be/rh_CaR376mc
+**Links:** repository https://github.com/runra111/cartwright, live app https://runra111.github.io/cartwright/, video https://youtu.be/u65hzkCa0kk
 
 ---
 
@@ -81,6 +81,7 @@ After that: rules the literature has not named, found in answers that fit none o
 ## Disclosures
 
 - AI: code, texts and evaluation written with Claude Code (Anthropic) under the entrant's direction. The app itself calls no AI service.
+- Narration: the voice in the video was generated with ElevenLabs (elevenlabs.io).
 - The 24-student class and all evaluation students are simulated and labelled so in the app.
 - Third-party: three.js (MIT), Anek Latin and STIX Two Text (OFL). No test items were copied. Full list in `docs/SOURCES.md`.
 - Built for this event in December 2026.

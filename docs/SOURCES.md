@@ -33,4 +33,4 @@ There is no outside data in the app. `data/eval.json` comes from `eval/simulate.
 | [Anek Latin](https://github.com/EkType/Anek), variable font, Latin subset, from the npm package `@fontsource-variable/anek-latin` | SIL Open Font License 1.1, `fonts/OFL-AnekLatin.txt` | All text |
 | [STIX Two Text Italic](https://github.com/stipub/stixfonts), Latin subset, from the npm package `@fontsource/stix-two-text` | SIL Open Font License 1.1, `fonts/OFL-STIXTwo.txt` | Symbols x, v, a, t |
 
-The icon, the 3D models and all graphs are drawn by code in this repository. The video has no sound. Playwright and imageio-ffmpeg are used only for testing and recording and are not in the repository.
+The icon, the 3D models and all graphs are drawn by code in this repository. The narration of the video was generated with ElevenLabs (elevenlabs.io). Playwright and imageio-ffmpeg are used only for testing and recording and are not in the repository.
